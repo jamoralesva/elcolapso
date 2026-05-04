@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Colapso - Juego de Simulación</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      overflow: hidden;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      grid-template-rows: 60px 1fr 150px;
+      height: 100vh;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      background: #2a2a2a;
+      border: 2px solid #00ff00;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #00ff00;
+      text-shadow: 0 0 10px #00ff00;
+    }
+
+    .tick-display {
+      font-size: 16px;
+      color: #ffff00;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 10px;
+    }
+
+    .map-container {
+      background: #0a0a0a;
+      border: 2px solid #00ff00;
+      padding: 10px;
+      overflow: auto;
+      position: relative;
+    }
+
+    .game-map {
+      display: inline-grid;
+      gap: 2px;
+      background: #0a0a0a;
+      padding: 10px;
+    }
+
+    .map-row {
+      display: flex;
+      gap: 2px;
+    }
+
+    .cell {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      cursor: pointer;
+      background: #1a1a1a;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cell:hover {
+      border-color: #00ff00;
+      background: #2a2a2a;
+    }
+
+    .cell.selected {
+      border-color: #ffff00;
+      background: #333;
+    }
+
+    .cell.has-gas::after {
+      content: 'G';
+      color: #00ccff;
+      font-weight: bold;
+    }
+
+    .cell.has-copper::after {
+      content: 'C';
+      color: #ff6600;
+      font-weight: bold;
+    }
+
+    .cell.has-building {
+      background: #222;
+    }
+
+    .cell-building {
+      position: absolute;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px;
+    }
+
+    .building-p1 {
+      color: #FF6B6B;
+    }
+
+    .building-p2 {
+      color: #4ECDC4;
+    }
+
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel {
+      background: #2a2a2a;
+      border: 2px solid #00ff00;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .panel h3 {
+      color: #00ff00;
+      margin-bottom: 8px;
+      font-size: 14px;
+      border-bottom: 1px solid #00ff00;
+      padding-bottom: 5px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 3px 0;
+      font-size: 12px;
+    }
+
+    .info-label {
+      color: #aaa;
+    }
+
+    .info-value {
+      color: #ffff00;
+      font-weight: bold;
+    }
+
+    .alert {
+      background: #330000;
+      border-left: 3px solid #ff0000;
+      padding: 5px;
+      margin: 5px 0;
+      font-size: 11px;
+      color: #ff6666;
+    }
+
+    .alert.warning {
+      background: #333300;
+      border-left-color: #ffff00;
+      color: #ffff00;
+    }
+
+    .button {
+      background: #333;
+      border: 1px solid #00ff00;
+      color: #00ff00;
+      padding: 8px 12px;
+      margin: 4px 0;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+
+    .button:hover {
+      background: #00ff00;
+      color: #000;
+      text-shadow: none;
+    }
+
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .building-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .building-option {
+      background: #1a1a1a;
+      border: 1px solid #666;
+      padding: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      color: #aaa;
+      text-align: left;
+    }
+
+    .building-option:hover {
+      background: #2a2a2a;
+      border-color: #00ff00;
+      color: #00ff00;
+    }
+
+    .footer {
+      grid-column: 1 / -1;
+      background: #2a2a2a;
+      border: 2px solid #00ff00;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      overflow-y: auto;
+    }
+
+    .market-info {
+      display: flex;
+      gap: 15px;
+      flex: 1;
+    }
+
+    .market-item {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .market-label {
+      color: #888;
+      min-width: 40px;
+    }
+
+    .market-price {
+      color: #ffff00;
+      font-weight: bold;
+      min-width: 60px;
+    }
+
+    .collapsed-state {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      font-size: 48px;
+      color: #ff0000;
+      text-align: center;
+      text-shadow: 0 0 20px #ff0000;
+    }
+
+    .collapsed-state h1 {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #00ff00;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .connecting {
+      animation: pulse 1s infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ COLAPSO ⚡</h1>
+      <div class="tick-display">Tick: <span id="tick">0</span></div>
+    </header>
+
+    <div class="main-content">
+      <div class="map-container">
+        <div class="game-map" id="map"></div>
+      </div>
+
+      <div class="right-panel">
+        <div class="panel">
+          <h3>📊 ESTADO GLOBAL</h3>
+          <div class="info-row">
+            <span class="info-label">Gas:</span>
+            <span class="info-value" id="global-gas">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Cobre:</span>
+            <span class="info-value" id="global-copper">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Población:</span>
+            <span class="info-value" id="global-pop">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Bots:</span>
+            <span class="info-value" id="global-bots">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Tec Prom:</span>
+            <span class="info-value" id="global-tech">1.0</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>🎮 JUGADOR ACTIVO</h3>
+          <div class="info-row">
+            <span class="info-label">Dinero:</span>
+            <span class="info-value" id="player-money">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Nivel Tec:</span>
+            <span class="info-value" id="player-tech">1</span>
+          </div>
+          <button class="button" id="btn-research">I+D (Siguiente Nivel)</button>
+
+          <h3 style="margin-top: 10px;">📦 INVENTARIO</h3>
+          <div class="info-row">
+            <span class="info-label">Gas:</span>
+            <span class="info-value" id="inv-gas">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Cobre:</span>
+            <span class="info-value" id="inv-copper">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Chips:</span>
+            <span class="info-value" id="inv-chips">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Energón:</span>
+            <span class="info-value" id="inv-energon">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Reguetón:</span>
+            <span class="info-value" id="inv-regueton">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Bombas:</span>
+            <span class="info-value" id="inv-bombs">0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Bots:</span>
+            <span class="info-value" id="inv-bots">0</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>⚠️ ALERTAS</h3>
+          <div id="alerts-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="market-info" id="market-info">
+        <div class="market-item">
+          <span class="market-label">Gas:</span>
+          <span class="market-price" id="price-gas">-</span>
+        </div>
+        <div class="market-item">
+          <span class="market-label">Cobre:</span>
+          <span class="market-price" id="price-copper">-</span>
+        </div>
+        <div class="market-item">
+          <span class="market-label">Chips:</span>
+          <span class="market-price" id="price-chips">-</span>
+        </div>
+        <div class="market-item">
+          <span class="market-label">Energón:</span>
+          <span class="market-price" id="price-energon">-</span>
+        </div>
+      </div>
+      <button class="button" id="btn-restart">Reiniciar Juego</button>
+    </footer>
+  </div>
+
+  <div id="collapsed-container"></div>
+
+  <script src="client.js"></script>
+</body>
+</html>
