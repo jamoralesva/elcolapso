@@ -6,39 +6,40 @@
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
-const gameRoutes = require('./routes/game');
+const GameManager = require('./wiring');
+const GameRouteHandler = require('./routes/game');
+const Game = require('./core/game');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+const gameManagerInstance = new GameManager();
+const gameRoutes = new GameRouteHandler(gameManagerInstance);
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../client')));
-
-
-/**
- * Routes
- */
+app.use('/api', gameRoutes.getRouter());
 
 // Serve HTML
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/index.html'));
 });
 
-app.use('/api', gameRoutes);
+
 /**
  * Start server
  */
 app.listen(PORT, () => {
   console.log(`🎮 Colapso Game Server running on http://localhost:${PORT}`);
   console.log('Initializing game...');
-  initGame();
+  gameManagerInstance.initGame();
 });
 
 // Graceful shutdown
 process.on('SIGINT', () => {
   console.log('\nShutting down server...');
-  if (gameInterval) clearInterval(gameInterval);
+  gameManagerInstance.disposeGame();
   process.exit(0);
 });

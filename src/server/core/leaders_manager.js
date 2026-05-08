@@ -1,7 +1,9 @@
 class LeadersManager {
-    constructor(count = 2) {
+    constructor(map, market, count = 2, ) {
         // Initialize leaders/players
         this.leaders = this.initializePlayers(count);
+        this.market = market;
+        this.map = map;
     }
 
     addLeader(leader) {
@@ -73,7 +75,7 @@ class LeadersManager {
      */
     buildStructure(playerId, buildingType, x, y) {
         const leader = this.leaders.find(l => l.id === playerId);
-        const cell = this.getCell(x, y);
+        const cell = this.map.getCell(x, y);
         
         if (!leader || !cell) return { success: false, error: 'Invalid parameters' };
         if (cell.buildings.length >= cell.maxBuildings) {
@@ -82,12 +84,12 @@ class LeadersManager {
         
         // Cost based on market price
         const costs = {
-        EXTRACTOR_GAS: this.market.gas.price * 500,
-        EXTRACTOR_COPPER: this.market.copper.price * 500,
-        FACTORY_CHIPS: this.market.chips.price * 600,
-        FACTORY_ENERGON: this.market.energon.price * 600,
-        FACTORY_REGUETON: this.market.regueton.price * 400,
-        FACTORY_BOMBS: this.market.bombs.price * 800,
+        EXTRACTOR_GAS: this.market.state.gas.price * 500,
+        EXTRACTOR_COPPER: this.market.state.copper.price * 500,
+        FACTORY_CHIPS: this.market.state.chips.price * 600,
+        FACTORY_ENERGON: this.market.state.energon.price * 600,
+        FACTORY_REGUETON: this.market.state.regueton.price * 400,
+        FACTORY_BOMBS: this.market.state.bombs.price * 800,
         FACTORY_BOTS: 1000
         };
         

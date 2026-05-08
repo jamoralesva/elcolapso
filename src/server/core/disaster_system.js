@@ -59,6 +59,22 @@ class DisasterSystem {
         
         return 5;
     }
+
+    /**
+     * Poisson random sample
+    */
+    poissonSample(lambda) {
+        let L = Math.exp(-lambda);
+        let p = 1;
+        let k = 0;
+        
+        do {
+        k++;
+        p *= Math.random();
+        } while (p > L);
+        
+        return k - 1;
+    }
 }
 
-exports = DisasterSystem;
+module.exports = DisasterSystem;

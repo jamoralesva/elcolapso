@@ -97,9 +97,6 @@ class Game {
     this.metrics.popDeaths = deaths;
   }
 
-  getMap() {
-    return this.map.getGrid();
-  }
   /**
    * Get current game state
    */
@@ -107,7 +104,7 @@ class Game {
     return {
       tick: this.currentTick,
       gameActive: this.gameActive,
-      global: this.resourceManager.getAll(), // TODO: agregar avgtechlevel
+      global: { ...this.resourceManager.getAll(), avgTechLevel: this.leadersManager.getAverageTechLevel() },
       market: this.market.getMarketState(),
       leaders: this.leadersManager.getAll(),
       metrics: this.metrics,
